@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-output/
+tools/lines.json
+tools/*.mp3
+tools/*.wav
+tools/kokoro-*/
+tools/sherpa-onnx-*/
+__pycache__/

@@ -1,0 +1,15 @@
+const {PAGE,FILE}=require('./setup');
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:860}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto(PAGE);const W=m=>p.waitForTimeout(m);
+console.log('no explanation for:',await p.evaluate(`[...document.querySelectorAll('button,select,canvas,[role=slider]')].filter(x=>!tipOf(x)&&!x.closest('#mc .al,#tab,#dlg')).map(x=>x.id||x.textContent)`));
+const tip=()=>p.evaluate('$("tip").hidden?null:$("tip").textContent');const hov=async s=>{await p.mouse.move(5,855);await p.hover(s);await W(150);{const q=await p.locator(s).first().boundingBox();await p.mouse.move(q.x+q.width/2+2,q.y+Math.min(q.height/2,60)+2)}await W(500);return tip()};
+console.log('on:',await hov('#bat1'));await p.screenshot({path:'tp1.png'});console.log(await hov('#ir2'),'|',await hov('#emer'));
+// clicking still works and never moves anything
+await p.hover('#bat1');await p.click('#bat1');console.log('clicked',await p.evaluate('s.bat1'),'tip hidden after press',await tip());
+await p.click('#hint');console.log(await p.textContent('#hint'),'| off:',await hov('#bat2'),'| pill',await p.evaluate('$("go").hidden'),'| outlines',await p.evaluate('document.querySelectorAll(".hint").length'),'|',await p.evaluate('$("next").firstChild.textContent'));
+await p.selectOption('#phase','2');console.log('radio label off:',await p.textContent('#act'));console.log('off main:',await hov('#pfd'));await p.keyboard.press('k');await W(500);console.log('mcdu off:',JSON.stringify(await p.textContent('#mch')));await p.keyboard.press('Escape');
+await p.keyboard.press('h');console.log(await p.textContent('#hint'),'|',await p.textContent('#act'));
+for(const q of ['#pfd','#tl','#khdg','#ecp .key:nth-child(3)','#till','#mode'])console.log(q,(await hov(q)||'').slice(0,60));await p.hover('#appr');await W(500);await p.screenshot({path:'tp2.png'});
+await p.click('#mcb');console.log((await hov('#mc [data-m="F-PLN"]')),'|',await hov('#mc [data-m="2L"]'));
+const c=await b.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true}),m=await c.newPage();m.on('pageerror',x=>e.push(x.message));await m.goto(PAGE);const cdp=await c.newCDPSession(m);const press=async(sel,ms)=>{const r=await m.evaluate(`(()=>{$("${sel}").scrollIntoView({block:"center"});const r=$("${sel}").getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);await m.waitForTimeout(200);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r[0],y:r[1]}]});await m.waitForTimeout(ms);const t=await m.evaluate('$("tip").hidden?null:$("tip").textContent');await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await m.waitForTimeout(200);return t};
+console.log('long press:',await press('bat1',700),'| toggled',await m.evaluate('s.bat1'));await m.waitForTimeout(2400);console.log('tap:',await press('bat1',60),'| toggled',await m.evaluate('s.bat1'));
+console.log(e);await b.close()})()

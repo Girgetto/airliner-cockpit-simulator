@@ -1,0 +1,11 @@
+Cold & Dark: Madrid Departure
+Free, simplified fan-made game about airliner procedures. For entertainment only.
+Not for real navigation or training.
+Not affiliated with or endorsed by any aircraft manufacturer, airline, airport or ENAIRE.
+
+Fonts: B612 and B612 Mono, SIL Open Font License 1.1 (see LICENSE-B612-font.txt).
+Radio voices: generated with Kokoro TTS, Apache License 2.0 (see LICENSE-Kokoro-voices.txt).
+Engine and cockpit sounds: synthesised in code, no recordings.
+Aeronautical data: names, frequencies and procedure data adapted and simplified from
+AIP Espana, LEMD and LEBL, published by ENAIRE (consulted January 2027). Not official information.
+Charts and flight plans inside the game are original drawings and partly invented.

@@ -1,0 +1,13 @@
+{
+  "name": "cold-and-dark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser simulator of airliner procedures: a full flight from Madrid to Barcelona.",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/flight.js 32 && node tests/failures.js && node tests/crashes.js && node tests/occlusion.js && node tests/taxi-to-gate.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
