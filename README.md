@@ -33,7 +33,9 @@ npx playwright install chromium
 npm run build && npm test
 ```
 
-The scripts print what happened and save screenshots in `test-output/`; read the output, they do not assert. `node tests/flight.js 32` flies the whole route at x32.
+Each script plays part of the game and checks the result. `npm test` runs them all in about five minutes and exits with an error if any check fails; GitHub runs the same on every pull request. Screenshots are saved in `test-output/`.
+
+To run only some, name them: `node tests/run.js mcdu tablet`. `node tests/flight.js 32` flies the whole route at x32. List new scripts in `tests/run.js`.
 
 ## New radio lines
 

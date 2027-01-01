@@ -1,5 +1,5 @@
-const {PAGE,FILE}=require('./setup');
-const {chromium}=require('playwright');const [w,h,tag]=[+process.argv[2],+process.argv[3],process.argv[4]];
+const {PAGE,FILE,check,noErrors}=require('./setup');
+const {chromium}=require('playwright');const [w,h,tag]=[+process.argv[2]||1100,+process.argv[3]||760,process.argv[4]||'keyboard'];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:w,height:h}});const err=[];p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(9000);await p.goto(PAGE);
 const ev=s=>p.evaluate(s),W=m=>p.waitForTimeout(m),until=(q,t=120000)=>p.waitForFunction(q,null,{timeout:t,polling:20}),K=k=>p.keyboard.press(k);
 const info=async n=>{console.log(tag,n,await p.textContent('#next'),JSON.stringify(await ev('[Math.round(a.x),Math.round(a.z),Math.round(a.h),Math.round(a.v),a.crash]')));await p.screenshot({path:`${tag}_${n}.png`})};
@@ -10,11 +10,11 @@ const drive=async(line,stop,lim=240)=>{const held=new Set(),set=async(k,on)=>{if
  await W(300);for(const k of[...held])await set(k,false)};
 try{if(process.argv[5]==='1'){await p.selectOption('#phase','2');await K('Enter');await W(300);await K('p');await ev('window.T=TAXI');await W(200);
 setTimeout(()=>info('turn').catch(()=>{}),15000);
-await drive('T','a.x<-386');await W(400);await info('hold');await K('Enter');await drive('T','a.z>375&&step>=ix.line');await W(400);await info('line');
-await K('Enter');await W(300);await K('Enter');for(let i=0;i<8;i++)await K('PageUp');await until('a.v>141');await p.keyboard.down('ArrowDown');await until('a.pitch>12');await p.keyboard.up('ArrowDown');await until('a.y>70');await K('g');await K('a');await K('r');await K('y');await K('w');console.log(await ev('[thr(),a.gear,a.ap,a.sHdg,a.sAlt,a.sSpd]'));
-}else{await p.selectOption('#phase','6');await K('Enter');await K('Enter');await until('a.landed',200000);await K('x');console.log('rev',await ev('thr()'));await until('a.v<29');await K('0');await until('cur().id==="vacreq"');await K('Enter');
-await ev('window.DRV=[L32(-ils().al,0),...[[1663,0],[1703,0],[1753,-9],[1813,-42],[1953,-147]].map(q=>L32(...q))]');await drive('DRV','ils().c<-95');await W(300);await info('exit');await K('p');await W(300);for(let i=0;i<4;i++)await K('Shift+F');await W(300);await info('end');
-await K('o');console.log('view',await ev('view'));
+await drive('T','a.x<-386');await W(400);await info('hold');check('taxies to holding point Z4',!await ev('a.crash')&&/ready/.test(await p.textContent('#next')));await K('Enter');await drive('T','a.z>375&&step>=ix.line');await W(400);await info('line');check('lines up on runway 36L',!await ev('a.crash')&&await ev('cur().id')==='clr');
+await K('Enter');await W(300);await K('Enter');for(let i=0;i<8;i++)await K('PageUp');await until('a.v>141');await p.keyboard.down('ArrowDown');await until('a.pitch>12');await p.keyboard.up('ArrowDown');await until('a.y>70');await K('g');await K('a');await K('r');await K('y');await K('w');{const q=await ev('[thr(),a.gear,a.ap,a.sHdg,a.sAlt,a.sSpd]');check('takes off at TOGA, gear up, autopilot on',q[0]==='TOGA'&&!q[1]&&q[2],q);check('heading, altitude and speed keys turn the knobs',q[3]!=null&&q[4]===13500&&q[5]!=null,q)}
+}else{await p.selectOption('#phase','6');await K('Enter');await K('Enter');await until('a.landed',200000);await K('x');check('X sets reverse after landing',await ev('thr()')==='REV');await until('a.v<29');await K('0');await until('cur().id==="vacreq"');await K('Enter');
+await ev('window.DRV=[L32(-ils().al,0),...[[1663,0],[1703,0],[1753,-9],[1813,-42],[1953,-147]].map(q=>L32(...q))]');await drive('DRV','ils().c<-95');await W(300);await info('exit');check('leaves the runway and holds short',!await ev('a.crash')&&await ev('cur().id')==='gnd');await K('p');await W(300);for(let i=0;i<4;i++)await K('Shift+F');await W(300);await info('end');
+await K('o');check('O opens the overhead panel',await ev('view')==='over');
 // careless driving
-await p.selectOption('#phase','2');await K('Enter');await K('p');await ev('a.lev=.3');await until('a.crash',60000);await info('crash')}}catch(e){console.log('FAIL',e.message.slice(0,300));await info('fail')}
-console.log(tag,err);await b.close()})()
+await p.selectOption('#phase','2');await K('Enter');await K('p');await ev('a.lev=.3');await until('a.crash',60000);await info('crash');check('careless taxiing ends in the grass',/grass/.test(await p.textContent('#next')))}}catch(e){check('the script got to the end',false,e.message.slice(0,300));await info('fail')}
+noErrors(err);await b.close()})()
