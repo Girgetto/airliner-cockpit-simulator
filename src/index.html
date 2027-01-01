@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cold &amp; Dark: Madrid Departure</title>
+<title>Airliner Cockpit Simulator: Madrid to Barcelona</title>
 <style>
 /*FONTS*/
 :root{--panel:#62788a;--panel2:#536878;--edge:#35434f;--ink:#eef3f5;--cy:#3fd3ff;--gr:#2fe36b;--am:#ffa21f;--hint:#ffd84a}
@@ -142,7 +142,7 @@ body.tabon #go{right:424px}@media(max-width:719px){body.tabon #go{display:none}}
 #dlg::backdrop{background:#000a}#dlg ol{padding-left:28px;margin:10px 0}#dlg li{margin:4px 0}#dlg li.done{color:var(--gr)}#dlg button{background:#303940;border-radius:5px;padding:8px 14px}
 </style></head><body>
 <div id="top"><div id="tools">
-<select id="phase" aria-label="Flight phase"><option value="0">1 Cold and dark</option><option value="0.5">2 Flight computer (MCDU)</option><option value="1">3 Pushback and start</option><option value="2">4 Taxi</option><option value="3">5 Takeoff</option><option value="4">6 Departure</option><option value="4.5">7 Cruise</option><option value="5">8 Approach</option><option value="6">9 Landing</option><option value="7">10 Taxi to the gate</option></select>
+<select id="phase" aria-label="Flight phase"><option value="0">1 Power up</option><option value="0.5">2 Flight computer (MCDU)</option><option value="1">3 Pushback and start</option><option value="2">4 Taxi</option><option value="3">5 Takeoff</option><option value="4">6 Departure</option><option value="4.5">7 Cruise</option><option value="5">8 Approach</option><option value="6">9 Landing</option><option value="7">10 Taxi to the gate</option></select>
 <button id="vo">Overhead</button><button id="vm">Main panel</button><span class="gap"></span>
 <button id="hint" aria-pressed="true">Hints: on</button><button id="snd" aria-pressed="true">Sound</button><button id="voice" aria-pressed="false">Voice</button><label id="fastw">Time <select id="fast" aria-label="Time speed"><option value="0">Auto</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option></select><span id="fnow"></span></label><button id="mcb" aria-pressed="false">MCDU</button><button id="tabb" aria-pressed="false">Tablet</button><button id="chk">Checklist</button><button id="kb">Keys</button><button id="reset">Restart</button></div>
 <div id="task"><div id="next" role="status"></div><button id="act"></button></div></div>
@@ -320,7 +320,7 @@ function reset(){s={park:true,flaps:0,spl:0,arm:false,ab:0};for(const k of OVER)
  for(const k of["elac","sec","fac","oxy","hy1","hye","hy2","gen1","gen2","apug","pk1","pk2","eb1","eb2"])s[k]=true;
  t={apu:0,ir:0,fire:0,fireT:0,e1:0,e2:0,push:0,fob:7400};
  a={x:0,z:0,y:0,h:270,pitch:0,bank:0,v:0,d:0,lev:0,n1:0,gear:true,gp:1,ap:false,athr:true,fd:true,crash:false,wp:0,vs:0,acc:0,sx:0,sy:0,sSpd:null,sHdg:null,sAlt:13000,sVs:null,el:1985,fl:0,aoa:2.5,appr:false,locOnly:false,locC:false,gsC:false,ap2:false,landed:false,gsp:false,st:0,tx:false,ft:0,frz:false,pd:0,pr:0,slip:0,fc:{},score:"",ra:9999};
- step=0;lastStep=-1;freq="";msg="Aircraft cold and dark at T4.";$("radio").innerHTML="";$("cap").hidden=true;ecp="AUTO"}
+ step=0;lastStep=-1;freq="";msg="Aircraft switched off at T4.";$("radio").innerHTML="";$("cap").hidden=true;ecp="AUTO"}
 function startPhase(){const n=+$("phase").value;hush();reset();fmReset(n>=1);const on=(...k)=>k.forEach(q=>s[q]=true);
  if(n){on("bat1","bat2","nav","belt","emer","smoke",...fuel,...irs);Object.assign(t,{fire:1,ir:100})}
  if(n===.5){on("ext","apum","apus");t.apu=100;t.ir=35;step=ix.fmc;freq="130.355";msg="Cleared to Barcelona via PINAR4N. Time to program the flight computer."}

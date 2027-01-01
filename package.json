@@ -1,5 +1,5 @@
 {
-  "name": "cold-and-dark",
+  "name": "airliner-cockpit-simulator",
   "version": "1.0.0",
   "private": true,
   "description": "Browser simulator of airliner procedures: a full flight from Madrid to Barcelona.",

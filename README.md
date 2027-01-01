@@ -1,4 +1,4 @@
-# Cold & Dark
+# Airliner Cockpit Simulator
 
 A browser simulator of airliner procedures. You start in a dark cockpit at Madrid-Barajas and do what the crew does: power up, program the flight computer, push back, taxi, take off, cross to Barcelona, land on the ILS and park at the gate.
 

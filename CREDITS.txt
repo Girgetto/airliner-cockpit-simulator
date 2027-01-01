@@ -1,4 +1,4 @@
-Cold & Dark: Madrid Departure
+Airliner Cockpit Simulator: Madrid to Barcelona
 Free, simplified fan-made game about airliner procedures. For entertainment only.
 Not for real navigation or training.
 Not affiliated with or endorsed by any aircraft manufacturer, airline, airport or ENAIRE.
