@@ -2,6 +2,8 @@
 
 A browser simulator of airliner procedures. You start in a dark cockpit at Madrid-Barajas and do what the crew does: power up, program the flight computer, push back, taxi, take off, cross to Barcelona, land on the ILS and park at the gate.
 
+**Play it: https://girgetto.github.io/airliner-cockpit-simulator/**
+
 It has no runtime dependencies: canvas 2D, WebAudio and plain JavaScript. The build packs everything into one HTML file.
 
 ## Run it
@@ -17,6 +19,10 @@ While you work you can open `src/index.html` directly and reload after each chan
 ## Conditions
 
 The second menu at the top changes the flight, also in the air: clear day, night, fog (600 m, up to 400 ft) or a crosswind of about 20 knots at both runways. The crosswind drifts the aircraft, so it flies with the nose into the wind and has to be straightened with the pedals before touching down; the autopilot does it by itself. It fades with height and there is none in the cruise.
+
+## Publish it
+
+Every merge to `main` builds the game and publishes it on GitHub Pages (`.github/workflows/pages.yml`). To publish by hand, open the GitHub Pages workflow in the Actions tab and choose "Run workflow". It needs Settings > Pages > Source set to "GitHub Actions", once.
 
 ## Layout
 
