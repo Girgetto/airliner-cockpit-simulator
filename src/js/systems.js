@@ -1,9 +1,11 @@
 /* Aircraft systems that tick() runs every moment: APU, IRs, controls check, engines and pushback */
 "use strict";
 function apuAndIrs(d) {
-  if (s.apus && t.apu < 100) t.apu = Math.min(100, t.apu + d * 8);
-  if (!s.apum) t.apu = Math.max(0, t.apu - d * 25);
-  if (irs.every((k) => s[k]) && power()) t.ir = Math.min(100, t.ir + d * 2);
+  if (s.apus && t.apu < 100 && t.fob > 0) t.apu = Math.min(100, t.apu + d * 8);
+  if (!s.apum || t.fob <= 0) t.apu = Math.max(0, t.apu - d * 25);
+  /* in the air one IR is enough: the others are spares */
+  if ((a.y > 0 ? irs.some((k) => s[k]) : irs.every((k) => s[k])) && power())
+    t.ir = Math.min(100, t.ir + d * 2);
   else t.ir = 0;
   t.fireT = Math.max(0, t.fireT - d);
 }
@@ -27,9 +29,11 @@ function pedals(d) {
 }
 function engineStart(d) {
   for (const n of [1, 2]) {
-    const k = "e" + n;
-    if (s["m" + n] && t[k] < 100 && (air() || t[k] >= 70)) t[k] = Math.min(100, t[k] + d * 8);
-    if (!s["m" + n]) t[k] = Math.max(0, t[k] - d * 10);
+    const k = "e" + n,
+      on = s["m" + n] && !flameout(n);
+    if (on && t[k] < 100 && (air() || t[k] >= 70 || (windmill() && s.mode)))
+      t[k] = Math.min(100, t[k] + d * 8);
+    if (!on) t[k] = Math.max(0, t[k] - d * 10);
   }
 }
 function pushback(d) {

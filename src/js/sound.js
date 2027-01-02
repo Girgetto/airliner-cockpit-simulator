@@ -163,6 +163,20 @@ function synth(C, out) {
       q.connect(master);
       s.start(t, 1, 0.4);
     },
+    chime() {
+      const t = C.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const o = C.createOscillator(),
+          v = C.createGain();
+        o.frequency.value = 880;
+        v.gain.setValueAtTime(0.09, t + i * 0.35);
+        v.gain.exponentialRampToValueAtTime(0.001, t + i * 0.35 + 0.3);
+        o.connect(v);
+        v.connect(master);
+        o.start(t + i * 0.35);
+        o.stop(t + i * 0.35 + 0.32);
+      }
+    },
     bell() {
       const t = C.currentTime;
       for (let i = 0; i < 10; i++)
@@ -208,6 +222,8 @@ function sndTick(d) {
   const fl = a.y > 0;
   if (fl0 && !fl && sound && !a.crash) SND.thump(clamp(0.25 + Math.abs(a.vs) / 1400, 0.25, 0.8));
   fl0 = fl;
+  if (t.ding && sound && !a.crash) SND.chime();
+  t.ding = false;
   if (t.fireT > 0 && !fire0 && sound) SND.bell();
   fire0 = t.fireT > 0;
   if ((snT += d) < 0.05) return;

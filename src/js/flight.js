@@ -35,38 +35,43 @@ const flightNow = (eng, bk) => {
     AR: arr(),
     il: ils(),
     tk /* true airspeed for each knot indicated */,
+    one: !both() /* at most one engine */,
     vms: Math.max(40, a.v * 0.514 * tk) /* speed over the ground, m/s */,
     al0: 0,
   };
 };
 /* Speed the thrust is pushing towards, in knots; 0 when there is no thrust */
-function targetSpeed({ eng, T }) {
+function targetSpeed({ eng, one, fly, T }) {
   const auto = a.ap && a.gsC,
     mg = spdT();
-  return !eng || T === "IDLE" || T === "REV" || (a.landed && !to()) || (auto && a.y < 8)
-    ? 0
-    : to()
-      ? a.y < 300
-        ? 190
-        : mg > 190
-          ? mg
-          : 190
-      : T === "CLB"
-        ? a.athr
-          ? mg
-          : 320
-        : (320 * a.lev) / 0.7;
+  const v =
+    !eng || T === "IDLE" || T === "REV" || (a.landed && !to()) || (auto && a.y < 8)
+      ? 0
+      : to()
+        ? a.y < 300
+          ? Math.min(190, vfe() - 5)
+          : Math.max(mg, Math.min(190, vfe() - 5))
+        : T === "CLB"
+          ? a.athr
+            ? mg
+            : 320
+          : (320 * a.lev) / 0.7;
+  /* one engine: 250 kt at most, and less the higher you are */
+  return fly && one ? Math.min(v, 250 - Math.max(0, alt() - 20000) / 180) : v;
 }
+/* Without engines: drag as the slope that keeps the speed. A steeper descent speeds the aircraft up */
+const glideDrag = () => (1.1 + 0.25 * flapNow() + (a.gear ? 0.5 : 0)) / 19.1;
 /* Airspeed: thrust, drag, brakes and reverse */
 function speedStep(d, f) {
-  const { bk, fly, T } = f,
+  const { bk, fly, T, eng, one, tk } = f,
     tgt = targetSpeed(f);
   if (fly) {
     if (tgt)
       a.v +=
-        clamp(tgt - a.v, -(0.9 + 0.25 * s.flaps + (a.gear ? 0.5 : 0)) * d, 3 * d) -
+        clamp(tgt - a.v, -(0.9 + 0.25 * flapNow() + (a.gear ? 0.5 : 0)) * d, (one ? 1.2 : 3) * d) -
         Math.max(0, a.pitch - 12) * 0.5 * d;
-    else a.v -= 1.7 * d;
+    else if (eng) a.v -= 1.7 * d;
+    else a.v -= 19.1 * (glideDrag() + a.vs / (Math.max(60, a.v) * tk * 101.3)) * d;
     a.v -= s.spl * 1.5 * d;
   } else if (tgt > a.v) a.v += Math.min(5.5 * d, tgt - a.v);
   else {
@@ -119,7 +124,7 @@ function straighten(d, il, vms) {
   yaw(clamp(dif(R32.h, a.h) - turn * d, -3 * d, 3 * d));
 }
 /* The autopilot banks and pitches to follow the route, the knobs or the ILS */
-function autopilot(d, { il, tk, vms, al0 }) {
+function autopilot(d, { eng, one, il, tk, vms, al0 }) {
   const dh = dif(steerTo(il, vms), a.h);
   if (a.gsC && a.y < 10 && wx.cross) straighten(d, il, vms);
   else a.bank += clamp(clamp(dh * (a.locC ? 2.2 : 1.5), -25, 25) - a.bank, -6 * d, 6 * d);
@@ -128,7 +133,9 @@ function autopilot(d, { il, tk, vms, al0 }) {
     a.sVs != null && Math.sign(a.sVs) === Math.sign(e) && Math.abs(e) > 200
       ? a.sVs
       : clamp(e * 5, alt() > 10500 ? -2500 : -1500, 3000 - (alt() / 29000) * 1300);
-  if (a.gsC)
+  if (!eng) vs = Math.min(vs, -glideDrag() * a.v * tk * 101.3 + (a.v - (arr() ? spdT() : 220)) * 60);
+  else if (one) vs = Math.min(vs, Math.max(0, (33000 - alt()) / 9));
+  if (a.gsC && eng)
     vs =
       a.y < 14
         ? -(140 + a.y * 3.281 * 12)
@@ -263,7 +270,8 @@ function tick(d) {
   apuAndIrs(d);
   pedals(d);
   engineStart(d);
-  const eng = running(1) && running(2),
+  failures(d);
+  const eng = thrust(),
     bk = bkOn(),
     v0 = a.v,
     y0 = a.y,
@@ -271,7 +279,7 @@ function tick(d) {
   pushback(d);
   if (step >= ix.taxi && !takeoff) taxi(d, eng, bk);
   if (a.crash) return;
-  a.fl += clamp(s.flaps - a.fl, -0.25 * d, 0.25 * d);
+  if (!t.jam) a.fl += clamp(s.flaps - a.fl, -0.25 * d, 0.25 * d);
   if (a.landed && step >= ix.vac) taxi(d, eng, bk);
   else if (takeoff) flyStep(d, eng, bk);
   if (a.crash) return;

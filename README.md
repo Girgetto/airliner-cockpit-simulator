@@ -40,6 +40,7 @@ The second menu at the top changes the flight, also in the air: clear day, night
 | `helpers.js`, `state.js` | Shared helpers, and the state of the game: `s` switches, `t` systems, `a` aircraft, `fm` MCDU entries |
 | `steps.js`, `route.js`, `phases.js` | `STEPS`, the list of everything the player does, in order, and `GA`, the circuit after a go-around; the waypoints; starting from any phase |
 | `panels.js`, `cockpit.js`, `controls.js`, `keyboard.js` | The cockpit buttons: building them, pressing them, levers and knobs, keyboard shortcuts |
+| `failures.js` | What goes wrong in the air and its consequences: fuel, electrics, IRs, flap overspeed |
 | `flight.js`, `systems.js`, `taxi.js` | `tick()`, which moves everything forward, and the flight model; engines, APU and IRs; `taxi()`, ground handling |
 | `displays.js` | The four cockpit screens |
 | `weather.js`, `atmosphere.js` | The conditions: night, fog and crosswind. What they do to the radio and the flight, and how they look |
