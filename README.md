@@ -19,11 +19,13 @@ While you work you can open `src/index.html` directly and reload after each chan
 | Path | What it is |
 |---|---|
 | `src/index.html` | The page: markup only, and the list of styles and scripts |
+| `src/icon.svg` | The tab icon, embedded by the build |
 | `src/css/` | Styles, one file per part of the screen |
 | `src/js/` | The game, one file per subject (see below) |
 | `assets/fonts/` | B612 fonts, embedded by the build |
 | `assets/radio.json` | Recorded radio lines: exact text -> base64 MP3 |
-| `build.py` | Packs styles, scripts, fonts and audio into `dist/index.html` |
+| `assets/social-preview.png` | The picture shown when someone shares the link (1200 x 630) |
+| `build.py` | Packs icon, styles, scripts, fonts and audio into `dist/index.html` |
 | `tests/` | Playwright scripts that play the game |
 | `tools/` | Records new radio lines |
 
