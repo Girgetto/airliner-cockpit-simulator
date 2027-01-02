@@ -34,14 +34,14 @@ While you work you can open `src/index.html` directly and reload after each chan
 | `helpers.js`, `state.js` | Shared helpers, and the state of the game: `s` switches, `t` systems, `a` aircraft, `fm` MCDU entries |
 | `steps.js`, `route.js`, `phases.js` | `STEPS`, the list of everything the player does, in order, and `GA`, the circuit after a go-around; the waypoints; starting from any phase |
 | `panels.js`, `cockpit.js`, `controls.js`, `keyboard.js` | The cockpit buttons: building them, pressing them, levers and knobs, keyboard shortcuts |
-| `flight.js`, `taxi.js` | `tick()`, the flight model, and `taxi()`, ground handling |
+| `flight.js`, `systems.js`, `taxi.js` | `tick()`, which moves everything forward, and the flight model; engines, APU and IRs; `taxi()`, ground handling |
 | `displays.js` | The four cockpit screens |
 | `camera.js`, `scenery.js`, `outside-view.js` | The view through the window, drawn by `render()` |
 | `mcdu.js`, `tablet.js`, `tooltips.js` | Flight computer, tablet and hover explanations |
 | `radio.js`, `sound.js` | Recorded voices and synthesised sound |
 | `main.js` | The loop that runs it all |
 
-They are plain scripts, not modules, so `src/index.html` opens without a server. They share one global scope and load in the order listed in `src/index.html`: add new files there. Format with `npx prettier --write src`.
+They are plain scripts, not modules, so `src/index.html` opens without a server. They share one global scope and load in the order listed in `src/index.html`: add new files there. Format with `npx prettier --write src tests`.
 
 ## Tests
 
