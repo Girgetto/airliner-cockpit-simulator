@@ -21,18 +21,15 @@ function render() {
   g.rotate(-a.bank * rad);
   const hz = F * Math.tan(p),
     B = VW * 2;
-  const sky = g.createLinearGradient(0, hz - VH, 0, hz);
-  sky.addColorStop(0, "#2f6fbd");
-  sky.addColorStop(0.7, "#8fc0e8");
-  sky.addColorStop(1, "#dcebf4");
-  g.fillStyle = sky;
-  g.fillRect(-B, -B * 2, B * 2, B * 2 + hz);
+  tinted = hazed = false;
+  sky(hz, B);
   const gd = g.createLinearGradient(0, hz, 0, hz + VH * 0.7);
   gd.addColorStop(0, "#b3b49a");
   gd.addColorStop(0.25, "#8e8c60");
   gd.addColorStop(1, "#7b7a4b");
   g.fillStyle = gd;
   g.fillRect(-B, hz - 1, B * 2, B * 2);
+  tinted = "mountains";
   for (let i = 0; i < 60; i++) {
     if (a.x > 380000 && i > 9 && i < 40) continue;
     const z = i * 6 * rad,
@@ -50,6 +47,7 @@ function render() {
       i % 2 ? "#8fa3bd" : "#9db0c6",
     );
   }
+  tinted = false;
   const nearB = Math.hypot(a.x - R32.x, a.z - R32.z) < 140000,
     q = 420,
     gx = Math.round(a.x / q),
@@ -128,6 +126,7 @@ function render() {
       flat(-415, 301.5, -409, 309.5, "#c8171e");
       paint("36L", -412, 305.5, 270, 0.62, 0.95, "#fff");
     }
+    haze();
     if (a.y < 900) {
       for (let z = 140; z < 4320; z += 60) {
         dot(-532, 0.5, z, "#fff6d8");
@@ -141,8 +140,10 @@ function render() {
       dot(-419, 0.8, 283, "#ffb020", 0.8);
       dot(-419, 0.8, 317, "#ffb020", 0.8);
     }
+    windsocks();
     scene(OM);
   }
+  haze();
   clouds();
   g.restore();
   frame();
@@ -156,8 +157,8 @@ function shape(c, ...p) {
 }
 function frame() {
   const fr = g.createLinearGradient(0, 0, 0, VH);
-  fr.addColorStop(0, "#59636a");
-  fr.addColorStop(1, "#353d43");
+  fr.addColorStop(0, wx.night ? "#1c2126" : "#59636a");
+  fr.addColorStop(1, wx.night ? "#101417" : "#353d43");
   shape(fr, 0, 0, 1, 0, 1, 0.07, 0.72, 0.055, 0.5, 0.05, 0.28, 0.055, 0, 0.07);
   shape(fr, 0.135, 0.05, 0.165, 0.05, 0.055, 1, 0.01, 1);
   shape(fr, 0.865, 0.05, 0.835, 0.05, 0.945, 1, 0.99, 1); /* side posts */
@@ -184,13 +185,13 @@ function frame() {
   g.lineTo(VW * 0.79, VH * 0.8);
   g.stroke();
   const y = VH * 0.87;
-  g.fillStyle = "#1a1e21";
+  g.fillStyle = wx.night ? "#0b0e10" : "#1a1e21";
   g.beginPath();
   g.moveTo(0, VH);
   g.lineTo(0, y + VH * 0.06);
   g.quadraticCurveTo(VW * 0.5, y - VH * 0.06, VW, y + VH * 0.06);
   g.lineTo(VW, VH);
   g.fill();
-  g.fillStyle = "#2c3236";
+  g.fillStyle = wx.night ? "#14181b" : "#2c3236";
   g.fillRect(VW * 0.618, 0, VW * 0.036, VH * 0.1);
 }

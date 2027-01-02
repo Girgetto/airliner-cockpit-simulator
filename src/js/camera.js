@@ -15,7 +15,8 @@ const toCam = ([x, y, z]) => {
     fz = dx * cam.s + dz * cam.c;
   return [rx, dy * cam.cp - fz * cam.sp, fz * cam.cp + dy * cam.sp];
 };
-function poly(pts, col) {
+/* glow: it has its own light, so the night does not darken it */
+function poly(pts, col, glow) {
   const c = pts.map(toCam),
     o = [];
   for (let i = 0; i < c.length; i++) {
@@ -30,7 +31,7 @@ function poly(pts, col) {
     }
   }
   if (o.length < 3) return;
-  g.fillStyle = col;
+  g.fillStyle = tone(col, o.reduce((m, p) => m + p[2], 0) / o.length, glow);
   g.beginPath();
   o.forEach((p, i) => g[i ? "lineTo" : "moveTo"]((F * p[0]) / p[2], (-F * p[1]) / p[2]));
   g.fill();
@@ -47,11 +48,13 @@ const flat = (x1, z1, x2, z2, col) =>
   );
 function dot(x, y, z, col, r = 0.35, far = 3500) {
   const p = toCam([x, y, z]);
-  if (p[2] < 2 || p[2] > far) return;
+  if (p[2] < 2 || p[2] > far * (wx.night ? 2.5 : 1)) return;
+  g.globalAlpha = lightLeft(p[2]);
   g.fillStyle = col;
   g.beginPath();
   g.arc((F * p[0]) / p[2], (-F * p[1]) / p[2], clamp((F * r) / p[2], p[2] > 3500 ? 0.55 : 0.8, 4), 0, 7);
   g.fill();
+  g.globalAlpha = 1;
 }
 function box(x, z, w, dp, y0, y1, c1, c2) {
   const X = x + w,

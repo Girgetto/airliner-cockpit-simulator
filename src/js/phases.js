@@ -64,6 +64,7 @@ function reset() {
     pd: 0,
     pr: 0,
     slip: 0,
+    side: 0,
     fc: {},
     score: "",
     ra: 9999,

@@ -52,6 +52,14 @@
           <option value="6">9 Landing</option>
           <option value="7">10 Taxi to the gate</option>
         </select>
+        <select id="wx" aria-label="Conditions">
+          <option value="day">Clear day</option>
+          <option value="night">Night</option>
+          <option value="wind">Crosswind</option>
+          <option value="fog">Fog</option>
+          <option value="nightwind">Night, crosswind</option>
+          <option value="nightfog">Night, fog</option>
+        </select>
         <button id="vo">Overhead</button>
         <button id="vm">Main panel</button>
         <span class="gap"></span>
@@ -301,6 +309,8 @@
     <script src="js/flight.js"></script>
     <script src="js/taxi.js"></script>
     <script src="js/displays.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/atmosphere.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/scenery.js"></script>
     <script src="js/outside-view.js"></script>

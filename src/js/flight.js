@@ -105,12 +105,24 @@ function stick(AR) {
     ex = (q) => q * (0.35 + 0.65 * Math.abs(q));
   return { roll: k1 ? k1 * low : ex(a.sx), pitch: k2 ? k2 * low : ex(a.sy) };
 }
+/* Turns the nose with the rudder by q degrees. The aircraft keeps its path at first, so it flies a little sideways */
+function yaw(q) {
+  a.h += q;
+  a.side -= q;
+}
+const SIDE_T = 8; /* seconds the path takes to follow the nose after the rudder */
+/* Autoland in a crosswind: the rudder lines the nose up with the runway and the bank stops the drift */
+function straighten(d, il, vms) {
+  const turn = (a.bank / Math.max(60, a.v)) * 20,
+    bank = ((a.side / SIDE_T) * a.v) / 20 - clamp(il.c * 0.3, -2, 2);
+  a.bank += clamp(bank - a.bank, -6 * d, 6 * d);
+  yaw(clamp(dif(R32.h, a.h) - turn * d, -3 * d, 3 * d));
+}
 /* The autopilot banks and pitches to follow the route, the knobs or the ILS */
 function autopilot(d, { il, tk, vms, al0 }) {
-  const w = route()[a.wp],
-    want = a.locC ? R32.h - clamp((il.c * 3.2) / vms, -25, 25) : (a.sHdg ?? (w ? brg(w) : a.h)),
-    dh = dif(want, a.h);
-  a.bank += clamp(clamp(dh * (a.locC ? 2.2 : 1.5), -25, 25) - a.bank, -6 * d, 6 * d);
+  const dh = dif(steerTo(il, vms), a.h);
+  if (a.gsC && a.y < 10 && wx.cross) straighten(d, il, vms);
+  else a.bank += clamp(clamp(dh * (a.locC ? 2.2 : 1.5), -25, 25) - a.bank, -6 * d, 6 * d);
   const e = a.sAlt - alt();
   let vs =
     a.sVs != null && Math.sign(a.sVs) === Math.sign(e) && Math.abs(e) > 200
@@ -128,6 +140,12 @@ function autopilot(d, { il, tk, vms, al0 }) {
 function runwayRoll(d, il, iy) {
   if (!(iy > 0 && a.v < 110) && !a.landed) a.pitch += iy * 5 * d;
   if (a.v > 1) {
+    /* the tyres pull the nose back to where the aircraft is going */
+    const back = a.side * Math.min(1, 3 * d);
+    a.h += back;
+    a.side -= back;
+    /* the wind on the tail swings the nose into it */
+    if (wx.cross) a.h += windAngle(a.landed ? R32.h : 0, 70) * 0.14 * Math.min(1, a.v / 60) * d;
     if (a.ap && a.landed) a.h += clamp(dif(R32.h - clamp(il.c * 0.5, -8, 8), a.h), -3 * d, 3 * d);
     else {
       const e = dif(a.landed ? R32.h : 0, a.h);
@@ -144,7 +162,7 @@ function runwayRoll(d, il, iy) {
 function handFly(d, ix1, iy, al0) {
   a.pitch += iy * 5 * d + (al0 - a.aoa);
   a.bank += (ix1 * 15 + a.pr * 2.5) * d;
-  a.h += a.pr * 1.3 * d;
+  yaw(a.pr * (wx.cross ? 2.5 : 1.3) * d);
   if (!ix1 && Math.abs(a.bank) < 2) a.bank *= 1 - d;
 }
 /* Moves the aircraft along its path. Returns the angle of that path in degrees */
@@ -155,11 +173,17 @@ function move(d, { fly, AR, tk, al0 }) {
   const st = fly && a.v < vst(),
     path = fly ? (st ? -6 : a.pitch - al0) : a.v < 135 || a.landed ? 0 : a.pitch - al0;
   a.y += a.v * 0.514 * tk * Math.sin(path * rad) * d;
-  if (fly) a.h = a.h + (a.bank / Math.max(60, a.v)) * 20 * d;
+  if (fly) {
+    a.h += (a.bank / Math.max(60, a.v)) * 20 * d;
+    a.side -= (a.side / SIDE_T) * d;
+  }
   a.h = (a.h + 360) % 360;
-  const m = a.v * 0.514 * tk * d;
-  a.x += Math.sin(a.h * rad) * m;
-  a.z += Math.cos(a.h * rad) * m;
+  const m = a.v * 0.514 * tk * d,
+    [wX, wZ] = fly ? windPush() : [0, 0];
+  a.x += Math.sin((a.h + a.side) * rad) * m + wX * d;
+  a.z += Math.cos((a.h + a.side) * rad) * m + wZ * d;
+  /* leaving the ground: it was rolling straight, so at first the wind does not carry it */
+  if (!fly && a.y > 0) a.side = windAngle(a.h, Math.max(40, a.v * 0.514 * tk));
   if (st) msg = "STALL! Lower the nose and add thrust.";
   else if (msg.startsWith("STALL")) msg = "";
   if (AR && fly) calls();
@@ -178,6 +202,9 @@ function touchdown(q, fpm, onRunway, AR) {
       step = ix.land;
     }
     a.athr = false;
+    /* nose not in line with the movement: the tyres take the blow */
+    a.side = dif(overGround(true)[0], a.h);
+    const crab = Math.abs(a.side);
     const S0 = Math.round(-q.al),
       C0 = Math.abs(Math.round(q.c)),
       p = Math.round(
@@ -185,12 +212,13 @@ function touchdown(q, fpm, onRunway, AR) {
           100 -
             clamp((fpm - 200) / 6, 0, 45) -
             clamp((Math.abs(S0 - 400) - 250) / 12, 0, 35) -
-            clamp((C0 - 2) * 1.6, 0, 25),
+            clamp((C0 - 2) * 1.6, 0, 25) -
+            clamp((crab - 3) * 4, 0, 25),
           0,
           100,
         ),
       );
-    a.score = `Touchdown at ${Math.round(fpm / 10) * 10} ft/min, ${S0} m past the threshold, ${C0} m ${q.c < 0 ? "left" : "right"} of the centreline. Score ${p}/100${a.ap ? " (autoland)" : ""}.`;
+    a.score = `Touchdown at ${Math.round(fpm / 10) * 10} ft/min, ${S0} m past the threshold, ${C0} m ${q.c < 0 ? "left" : "right"} of the centreline${crab > 3 ? `, nose ${Math.round(crab)}° off the runway heading` : ""}. Score ${p}/100${a.ap ? " (autoland)" : ""}.`;
     msg = a.score;
   }
 }

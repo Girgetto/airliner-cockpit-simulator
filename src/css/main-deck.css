@@ -613,3 +613,18 @@ footer {
   width: 64px;
   height: 40px;
 }
+/* night: the panels go dark, the screens and the lit letters stay */
+.night #fcu {
+  background: linear-gradient(#1d2226, #14181b);
+}
+.night #scroll {
+  background: #0f1316;
+}
+.night #deck {
+  background: linear-gradient(#222b32, #1a2127);
+}
+.night .pn,
+.night .hw {
+  background: linear-gradient(#303c46, #262f37);
+  box-shadow: inset 0 1px 0 #44525d;
+}

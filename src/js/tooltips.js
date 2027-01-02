@@ -10,6 +10,10 @@ const TIPS = {
     "Starting point",
     "Start from any part of the flight. From there it continues without a break until you park.",
   ],
+  wx: [
+    "Conditions",
+    "Day or night, calm air, a strong crosswind at both runways or fog down to 600 metres. You can change them in flight.",
+  ],
   vo: ["Overhead", "Shows the panel above the pilots: electrics, fuel, APU, lights."],
   vm: ["Main panel", "Shows the window, the screens and the pedestal."],
   snd: ["Sound", "Engines, wind and cockpit sounds."],

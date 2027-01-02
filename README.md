@@ -14,6 +14,10 @@ Open `dist/index.html`. The same command writes `dist/flight-sim-itch.zip`, read
 
 While you work you can open `src/index.html` directly and reload after each change, with no build. Only the recorded radio voices are missing there.
 
+## Conditions
+
+The second menu at the top changes the flight, also in the air: clear day, night, fog (600 m, up to 400 ft) or a crosswind of about 20 knots at both runways. The crosswind drifts the aircraft, so it flies with the nose into the wind and has to be straightened with the pedals before touching down; the autopilot does it by itself. It fades with height and there is none in the cruise.
+
 ## Layout
 
 | Path | What it is |
@@ -38,6 +42,7 @@ While you work you can open `src/index.html` directly and reload after each chan
 | `panels.js`, `cockpit.js`, `controls.js`, `keyboard.js` | The cockpit buttons: building them, pressing them, levers and knobs, keyboard shortcuts |
 | `flight.js`, `systems.js`, `taxi.js` | `tick()`, which moves everything forward, and the flight model; engines, APU and IRs; `taxi()`, ground handling |
 | `displays.js` | The four cockpit screens |
+| `weather.js`, `atmosphere.js` | The conditions: night, fog and crosswind. What they do to the radio and the flight, and how they look |
 | `camera.js`, `scenery.js`, `outside-view.js` | The view through the window, drawn by `render()` |
 | `mcdu.js`, `tablet.js`, `tooltips.js` | Flight computer, tablet and hover explanations |
 | `radio.js`, `sound.js` | Recorded voices and synthesised sound |
@@ -59,7 +64,7 @@ To run only some, name them: `node tests/run.js mcdu tablet`. `node tests/flight
 
 ## New radio lines
 
-A radio line plays only if its exact text is in `assets/radio.json`. After changing one in `STEPS` or `GA`:
+A radio line plays only if its exact text is in `assets/radio.json`. After changing one in `STEPS` or `GA`, or the weather in `weather.js`:
 
 1. `npm run build && node tools/list-radio-lines.js`
 2. Put the `kokoro-int8-en-v0_19` model from the sherpa-onnx releases in `tools/`, and install `sherpa-onnx==1.12.40 soundfile numpy` and ffmpeg.
