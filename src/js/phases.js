@@ -20,7 +20,24 @@ function reset() {
     "eb2",
   ])
     s[k] = true;
-  t = { apu: 0, ir: 0, fire: 0, fireT: 0, e1: 0, e2: 0, push: 0, fob: 7400 };
+  t = {
+    apu: 0,
+    ir: 0,
+    fire: 0,
+    fireT: 0,
+    e1: 0,
+    e2: 0,
+    push: 0,
+    fob: 7400,
+    bat: BAT,
+    s1: 0,
+    s2: 0,
+    fs: 0,
+    jam: false,
+    hold: 0,
+    al: [],
+    ding: false,
+  };
   a = {
     x: 0,
     z: 0,

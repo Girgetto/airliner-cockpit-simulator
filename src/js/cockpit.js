@@ -22,7 +22,7 @@ function act() {
 function press(k) {
   msg = "";
   const on = !s[k];
-  if (!["bat1", "bat2", "ext", "park"].includes(k) && !power()) {
+  if (!["bat1", "bat2", "gen1", "gen2", "ext", "park"].includes(k) && !power()) {
     msg = "Nothing happens: the aircraft has no electrical power.";
     return draw();
   }
@@ -42,11 +42,11 @@ function press(k) {
     const o = k === "m1" ? t.e2 : t.e1;
     msg = !s.mode
       ? "No ignition: turn ENG MODE to IGN/START."
-      : !air()
+      : !air() && !windmill()
         ? "Engine not turning: no air from the APU (APU BLEED)."
         : !fuel.some((f) => s[f])
           ? "No light-up: no fuel pumps on."
-          : a.lev > 0.02
+          : a.lev > 0.02 && a.y <= 0
             ? "Thrust levers to IDLE before starting."
             : !s.beacon
               ? "Turn the BEACON on before engine start."
@@ -133,7 +133,7 @@ function draw() {
     if (b.id) b.classList.toggle("hint", keys.includes(b.id));
   });
   $("firelt").classList.toggle("lit", t.fireT > 0);
-  $("v1").textContent = $("v2").textContent = P && (s.ext || apuOk() || running(1)) ? "28.1V" : "25.7V";
+  $("v1").textContent = $("v2").textContent = P && acPower() ? "28.1V" : "25.7V";
   $("irlcd").textContent = !P
     ? " "
     : irs.every((k) => s[k])
@@ -180,9 +180,10 @@ function draw() {
   if (hint && !a.crash && x && x.id === "tin") n.append(` · ${Math.round(toGate())} m to go`);
   if (hint && !a.crash && x && x.id === "line")
     n.append(` · ${Math.abs(Math.round(a.x + 500))} m ${a.x > -500 ? "right" : "left"} of the centreline`);
-  if (msg && !a.crash) {
+  const note = [alertText(), msg].filter(Boolean).join(" ");
+  if (note && !a.crash) {
     const w = document.createElement("small");
-    w.textContent = msg;
+    w.textContent = note;
     n.append(w);
   }
   const r = $("act");

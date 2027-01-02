@@ -25,11 +25,11 @@ function ladder(id, names, key) {
   const set = (i) => {
     i = clamp(i, 0, names.length - 1);
     if (s[key] === i) return;
-    if (key === "flaps" && i > s.flaps && a.v > [999, 230, 200, 185, 177][i]) {
+    if (key === "flaps" && i > s.flaps && a.v > VFE[i]) {
       msg = "Too fast to extend flaps.";
       return draw();
     }
-    msg = "";
+    msg = key === "flaps" && t.jam ? "The flaps are jammed and do not move." : "";
     s[key] = i;
     draw();
   };
@@ -68,7 +68,7 @@ function setLev(v) {
   a.lev = v;
   msg = "";
   if (v > 0 && s.park && step >= ix.taxi) msg = "The parking brake is set.";
-  else if (v > 0 && !(running(1) && running(2)) && power()) msg = "Both engines must be running to taxi.";
+  else if (v > 0 && !thrust() && a.y <= 0 && power()) msg = "Both engines must be running to taxi.";
   levers();
 }
 {
@@ -263,7 +263,11 @@ $("dnd").onclick = $("wr").onclick = () => {
   draw();
 };
 const ap = () => {
-  if (a.y > 60 && !a.crash) {
+  if (a.y > 60 && !a.ap && !apOk())
+    msg = acPower()
+      ? "The autopilot needs an aligned IR."
+      : "The autopilot needs a generator: the batteries are not enough.";
+  else if (a.y > 60 && !a.crash) {
     a.ap = !a.ap;
     if (!a.ap) a.ap2 = false;
     msg = "";
@@ -283,7 +287,8 @@ $("fd").onclick = () => {
   draw();
 };
 $("athr").onclick = () => {
-  a.athr = !a.athr;
+  if (!a.athr && emer()) msg = "Autothrust needs a generator: the batteries are not enough.";
+  else a.athr = !a.athr;
   draw();
 };
 const appr = (lo) => () => {

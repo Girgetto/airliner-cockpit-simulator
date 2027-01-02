@@ -16,6 +16,7 @@ const ALL = [
   ["tooltips"],
   ["tablet"],
   ["failures"],
+  ["emergencies"],
   ["flight", "32"],
   ["flight: crosswind", "32", "wind"],
   ["weather"],

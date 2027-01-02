@@ -7,7 +7,7 @@ const G = "#2fe36b",
   M = "#ff6bff",
   Y = "#ffe02e",
   RD = "#ff3b30";
-function disp(id, fn) {
+function disp(id, fn, dark) {
   const c = $(id),
     r = c.clientWidth;
   if (!r) return;
@@ -18,7 +18,7 @@ function disp(id, fn) {
   g.setTransform(px / 300, 0, 0, px / 300, 0, 0);
   g.fillStyle = "#020304";
   g.fillRect(0, 0, 300, 300);
-  if (!power()) return;
+  if (!power() || dark) return;
   g.lineWidth = 1.6;
   g.textBaseline = "middle";
   fn(g);
@@ -56,7 +56,7 @@ function PFD(g) {
   for (const x of [58, 118, 178, 232]) ln(g, "#9aa4aa", x, 3, x, 40);
   const T = thr(),
     air1 = a.y > 0,
-    on = running(1) && running(2);
+    on = thrust();
   if (on && step >= ix.to) {
     if (to()) {
       g.strokeStyle = W;
@@ -257,7 +257,7 @@ function PFD(g) {
       ln(g, W, 42, y, 48, y);
       if (v % 20 === 0) tx(g, String(v).padStart(3, "0"), 39, y, W, 12, "right");
     }
-    const vm = s.flaps ? [0, 230, 200, 185, 177][s.flaps] : 350;
+    const vm = vfe();
     for (let y = y2(vm); y > 55; y -= 9) {
       g.fillStyle = RD;
       g.fillRect(49, y - 5, 5, 5);
@@ -628,6 +628,7 @@ function EWD(g) {
     ok = (c, n, v) => L.push(c ? [n + " " + v, G] : [n + " .... " + v, C]);
   if (t.fireT > 0) L.push(["APU FIRE", RD]);
   if (a.y > 0 && a.v < vst()) L.push(["STALL", RD]);
+  for (const q of alerts()) L.push([q[0], q[1] ? RD : A]);
   if (arr()) {
     if (a.y < 650 && !a.landed) {
       ok(a.gp >= 1, "LDG GEAR", "DN");
@@ -738,7 +739,8 @@ function SD(g) {
   if (p === "ELEC") {
     const g1 = running(1) && s.gen1,
       g2 = running(2) && s.gen2,
-      ac = g1 || g2 || s.ext || apuOk();
+      ga = apuOk() && s.apug,
+      ac = acPower();
     bx(30, 34, 62, 42, "BAT 1", s.bat1, [s.bat1 ? "27 V" : "OFF"]);
     bx(208, 34, 62, 42, "BAT 2", s.bat2, [s.bat2 ? "27 V" : "OFF"]);
     tx(g, "DC BAT", 150, 54, s.bat1 || s.bat2 || ac ? G : A, 13);
@@ -752,11 +754,11 @@ function SD(g) {
     tx(g, "AC 2", 240, 152, ac ? G : A, 14);
     if (ac) ln(g, G, 60, 164, 60, 186, 240, 186, 240, 164);
     bx(6, 212, 66, 56, "GEN 1", g1, g1 ? ["115 V", "400 HZ"] : ["OFF"]);
-    bx(80, 212, 66, 56, "APU GEN", apuOk(), apuOk() ? ["115 V", "400 HZ"] : ["OFF"]);
+    bx(80, 212, 66, 56, "APU GEN", ga, ga ? ["115 V", "400 HZ"] : ["OFF"]);
     bx(154, 212, 66, 56, "EXT PWR", s.ext, s.ext ? ["115 V", "400 HZ"] : ["OFF"]);
     bx(228, 212, 66, 56, "GEN 2", g2, g2 ? ["115 V", "400 HZ"] : ["OFF"]);
     if (g1) ln(g, G, 39, 212, 39, 186, 60, 186);
-    if (apuOk() && !g1) ln(g, G, 113, 212, 113, 186);
+    if (ga && !g1) ln(g, G, 113, 212, 113, 186);
     if (s.ext) ln(g, G, 187, 212, 187, 186);
     if (g2) ln(g, G, 261, 212, 261, 186, 240, 186);
   }
