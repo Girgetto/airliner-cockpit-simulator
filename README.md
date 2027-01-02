@@ -65,6 +65,10 @@ A radio line plays only if its exact text is in `assets/radio.json`. After chang
 2. Put the `kokoro-int8-en-v0_19` model from the sherpa-onnx releases in `tools/`, and install `sherpa-onnx==1.12.40 soundfile numpy` and ffmpeg.
 3. `python3 tools/record_radio.py`, then build again.
 
+## License
+
+The code is under the [MIT License](LICENSE). The fonts and recorded voices keep their own licenses, in `licenses/`.
+
 ## Credits and limits
 
 For entertainment only. Not for real navigation or training, and not affiliated with or endorsed by any aircraft manufacturer, airline, airport or ENAIRE. Airport data is adapted and simplified from AIP Espana (ENAIRE), consulted January 2027; some waypoints and the stand are invented. See `CREDITS.txt` and `licenses/`.

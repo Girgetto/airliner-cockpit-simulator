@@ -35,6 +35,7 @@ dist.mkdir(exist_ok=True)
 with zipfile.ZipFile(dist / "flight-sim-itch.zip", "w", zipfile.ZIP_DEFLATED) as z:
     z.write(dist / "index.html", "index.html")
     z.write(ROOT / "CREDITS.txt", "CREDITS.txt")
+    z.write(ROOT / "LICENSE", "LICENSE.txt")
     for f in sorted((ROOT / "licenses").iterdir()):
         z.write(f, f.name)
 print("dist/index.html", len(page) // 1024, "KB")
