@@ -32,7 +32,7 @@ While you work you can open `src/index.html` directly and reload after each chan
 | Files in `src/js/` | What they do |
 |---|---|
 | `helpers.js`, `state.js` | Shared helpers, and the state of the game: `s` switches, `t` systems, `a` aircraft, `fm` MCDU entries |
-| `steps.js`, `route.js`, `phases.js` | `STEPS`, the list of everything the player does, in order; the waypoints; starting from any phase |
+| `steps.js`, `route.js`, `phases.js` | `STEPS`, the list of everything the player does, in order, and `GA`, the circuit after a go-around; the waypoints; starting from any phase |
 | `panels.js`, `cockpit.js`, `controls.js`, `keyboard.js` | The cockpit buttons: building them, pressing them, levers and knobs, keyboard shortcuts |
 | `flight.js`, `taxi.js` | `tick()`, the flight model, and `taxi()`, ground handling |
 | `displays.js` | The four cockpit screens |
@@ -57,7 +57,7 @@ To run only some, name them: `node tests/run.js mcdu tablet`. `node tests/flight
 
 ## New radio lines
 
-A radio line plays only if its exact text is in `assets/radio.json`. After changing one in `STEPS`:
+A radio line plays only if its exact text is in `assets/radio.json`. After changing one in `STEPS` or `GA`:
 
 1. `npm run build && node tools/list-radio-lines.js`
 2. Put the `kokoro-int8-en-v0_19` model from the sherpa-onnx releases in `tools/`, and install `sherpa-onnx==1.12.40 soundfile numpy` and ffmpeg.

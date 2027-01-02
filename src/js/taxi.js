@@ -131,7 +131,7 @@ function taxi(d, eng, bk) {
     return crash("You rolled off the pavement and got stuck in the grass. Slow down before turns.");
   if (!a.landed) {
     if (a.x > -170 && a.x < -92 && a.z > -280 && a.z < 276) return crash("You hit the terminal.");
-    if (step < ix.line && a.x < -423)
+    if (step < ix.lights && a.x < -423)
       return crash("You passed Z4 without tower clearance: runway incursion.");
   } else {
     const q = ils(),

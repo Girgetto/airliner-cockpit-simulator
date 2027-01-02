@@ -67,6 +67,7 @@ function reset() {
     fc: {},
     score: "",
     ra: 9999,
+    ga: null,
   };
   step = 0;
   lastStep = -1;
