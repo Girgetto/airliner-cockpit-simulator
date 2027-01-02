@@ -70,4 +70,4 @@ const thr = () =>
             ? "FLX"
             : "MAN";
 const to = () => thr() === "TOGA" || thr() === "FLX";
-const bkOn = () => brake.on || keyH.b;
+const bkOn = () => brake.on || keyH.brake;

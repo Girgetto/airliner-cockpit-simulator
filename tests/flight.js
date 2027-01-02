@@ -1,6 +1,6 @@
 const {PAGE,FILE,check,noErrors}=require('./setup');
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:860}});const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto(PAGE);
-{const m=await p.evaluate('STEPS.filter(x=>x.radio).flatMap(x=>x.radio.slice(2)).filter(q=>q&&!REC[q])');check('every radio line is recorded',!m.length,m)}
+{const m=await p.evaluate('[...STEPS,...GA].filter(x=>x.radio).flatMap(x=>x.radio.slice(2)).filter(q=>q&&!REC[q])');check('every radio line is recorded',!m.length,m)}
 await p.selectOption('#phase','3');await p.selectOption('#fast',process.argv[2]||'0');
 const r=await p.evaluate(`(()=>{window.kk=0;window.at={};const log=[];let real=0,lx=a.x,lz=a.z,jump=0,mw=0;const D=.02;
 const step1=()=>{const el0=a.el,h0=a.h;advance(D);const m=Math.hypot(a.x-lx,a.z-lz);jump=Math.max(jump,m);lx=a.x;lz=a.z;mw=Math.max(mw,wf);real+=D;if(++window.kk%4===0)draw()};

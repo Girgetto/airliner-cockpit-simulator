@@ -129,6 +129,7 @@ const STEPS = [
     CS + ", line up and wait runway 36 left.",
     "Tell the tower you are ready",
   ),
+  S("lights", "Entering the runway: STROBE and LAND lights ON", ["strobe", "land"], () => s.strobe && s.land),
   S(
     "line",
     "Enter the runway and turn the tiller right onto the centreline, heading 360. Then stop",
@@ -350,8 +351,50 @@ const STEPS = [
     off: true,
   },
 ];
-const cur = () => STEPS[step],
+/* GA: the circuit after a go-around. It ends where phase 8 starts, and the approach steps are flown again */
+const GA = [
+  S("", "Go-around: nose up to 15°, positive climb, gear up", ["gear"], () => !a.gear),
+  S("", "Flaps lever to 1", ["flaps"], () => s.flaps <= 1),
+  S("", "Above 1,500 ft: thrust levers back to CL", ["tl"], () => thr() === "CLB" && alt() > 1500),
+  S("", "Press AP1 to fly the circuit on autopilot", ["ap"], () => a.ap),
+  R(
+    "Tell the tower",
+    "118.105",
+    "Barcelona Tower, " + CS + ", going around.",
+    CS + ", roger, climb straight ahead to 3,000 feet, contact Approach.",
+    "Tell the tower you are going around",
+  ),
+  R(
+    "Call Approach",
+    "119.105",
+    "Barcelona Approach, " + CS + ", going around, request another approach.",
+    CS + ", climb to 4,000 feet, turn left heading 154, then left heading 064.",
+    "Ask Approach for another try",
+  ),
+  S("", "Turn the ALT knob right to 4000", ["kalt"], () => a.sAlt === 4000),
+  S("", "Turn the HDG knob left to 154: out over the sea", ["khdg"], () => near(154)),
+  S("", "Wait until you are far enough from the runway axis", [], () => ils().c < -5500),
+  S("", "Turn the HDG knob left to 64: back, parallel to the runway", ["khdg"], () => near(64)),
+  S("", "Flying back past the airport, to start the approach again", [], () => ils().al > DWN),
+];
+const near = (h) => a.sHdg != null && Math.abs(dif(a.sHdg, h)) <= 4;
+const cur = () => (a.ga == null ? STEPS[step] : GA[a.ga]),
   ix = {};
+/* on to the next step; after the last one of a go-around, back to the approach */
+function next() {
+  if (a.ga == null) step++;
+  else if (++a.ga === GA.length) a.ga = null;
+}
+function goAround() {
+  a.appr = a.locC = a.gsC = a.ap2 = false;
+  a.sAlt = 3000;
+  a.sHdg = RH;
+  a.ga = 0;
+  step = ix.app;
+  msg =
+    "Go-around: " +
+    (a.ap ? "the autopilot climbs straight ahead." : "pull the nose up to 15° and climb straight ahead.");
+}
 STEPS.forEach((x, i) => {
   if (x.id) ix[x.id] = i;
 });

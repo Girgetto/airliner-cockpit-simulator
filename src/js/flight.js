@@ -61,7 +61,7 @@ function tick(d) {
     if (!s["m" + n]) t[k] = Math.max(0, t[k] - d * 10);
   }
   const eng = running(1) && running(2),
-    bk = brake.on || keyH.b,
+    bk = bkOn(),
     v0 = a.v,
     y0 = a.y;
   if (step >= ix.push && t.push < 1 && !s.park) {
@@ -134,17 +134,10 @@ function tick(d) {
         a.sHdg = null;
       }
       if (a.appr && !a.locOnly && a.locC && !a.gsC && il.al > 500 && Math.abs(il.gs) < 0.12) a.gsC = true;
-      if (fly && to() && a.appr) {
-        a.appr = a.locC = a.gsC = a.ap2 = false;
-        a.sAlt = 3000;
-        a.sHdg = RH;
-        msg =
-          (a.ap
-            ? "Go-around: the autopilot climbs straight ahead. "
-            : "Go-around: pull the nose up to 15°. ") + "Gear up, then choose 8 Approach to try again.";
-      }
-      if (fly && step > ix.app && !a.locC && il.al < 4.5 * NM && il.al > 0 && !msg)
-        msg = "Too close to intercept the ILS. Press Restart to try again.";
+      const late = step > ix.app && !a.locC && il.al < 4.5 * NM;
+      if (fly && !a.landed && to() && a.ga == null && (a.appr || late)) goAround();
+      else if (fly && late && il.al > 0 && !msg)
+        msg = "Too close to intercept the ILS. Thrust levers to TOGA to go around and try again.";
     }
     const k1 = (keyH.ArrowRight ? 1 : 0) - (keyH.ArrowLeft ? 1 : 0),
       k2 = (keyH.ArrowDown ? 1 : 0) - (keyH.ArrowUp ? 1 : 0),
@@ -217,6 +210,10 @@ function tick(d) {
         if (AR && q.al > 0) return crash("You landed short of the runway 24R threshold.");
         if (AR) {
           a.landed = true;
+          if (a.ga != null) {
+            a.ga = null;
+            step = ix.land;
+          }
           a.athr = false;
           const S0 = Math.round(-q.al),
             C0 = Math.abs(Math.round(q.c)),

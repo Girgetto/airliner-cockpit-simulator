@@ -81,7 +81,9 @@ document.addEventListener("click", (e) => {
 $("phase").addEventListener("change", () => $("phase").blur());
 document.querySelectorAll(".lv").forEach((q) => q.addEventListener("mousedown", (e) => e.preventDefault()));
 $("chk").onclick = () => {
-  $("list").innerHTML = STEPS.map((q, i) => `<li class="${i < step ? "done" : ""}">${q.txt}</li>`).join("");
+  $("list").innerHTML = (a.ga == null ? STEPS : GA)
+    .map((q, i) => `<li class="${i < (a.ga ?? step) ? "done" : ""}">${q.txt}</li>`)
+    .join("");
   dlg(false);
 };
 $("dx").onclick = () => $("dlg").close();
@@ -155,7 +157,7 @@ addEventListener("keydown", (e) => {
   } else if (k === " ") {
     if (!onB) {
       e.preventDefault();
-      keyH.b = true;
+      keyH.brake = true;
     }
   } else if (k === "," || k === ".") keyH[k] = true;
   else if (KNOB[k]) {
@@ -172,7 +174,7 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => {
   keyH[e.key] = false;
-  if (e.key === " ") keyH.b = false;
+  if (e.key === " ") keyH.brake = false;
 });
 addEventListener("blur", () => {
   for (const k in keyH) keyH[k] = false;

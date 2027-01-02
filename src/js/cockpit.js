@@ -14,7 +14,7 @@ function act() {
   if (x.id === "vacreq" && -ils().al > 1600) atc = atc.replace("R5", "R6");
   if (me) say(f, me, true);
   if (atc) say(f, atc);
-  step++;
+  next();
   msg = "";
   draw();
 }
@@ -105,12 +105,12 @@ function legend(k) {
   }
 }
 function draw() {
-  while (cur() && cur().ok && cur().ok()) step++;
+  while (cur() && cur().ok && cur().ok()) next();
   const x = cur(),
     keys = hint && x ? x.keys.filter((k) => !(k === "park" && x.id === "taxi" && !s.park)) : [],
     P = power();
-  if (step !== lastStep) {
-    lastStep = step;
+  if (x !== lastStep) {
+    lastStep = x;
     if ($("task").scrollTop) $("task").scrollTop = 0;
   }
   document.querySelectorAll(".pb").forEach((b) => {
@@ -166,7 +166,7 @@ function draw() {
   n.textContent = a.crash
     ? msg
     : x
-      ? `${step + 1}/${STEPS.length}  ${hint ? x.txt : "What comes next?"}`
+      ? `${a.ga == null ? `${step + 1}/${STEPS.length}` : `Go-around ${a.ga + 1}/${GA.length}`}  ${hint ? x.txt : "What comes next?"}`
       : "Flight complete. Welcome to Barcelona. " + a.score;
   if (hint && !a.crash && x && x.id === "fctl") {
     const L = Object.entries({ u: "↑", d: "↓", l: "←", r: "→", pl: "left pedal", pr: "right pedal" })
@@ -237,6 +237,8 @@ const NAME = {
   ir3: "IR selectors",
   nav: "NAV & LOGO",
   belt: "SEAT BELTS",
+  strobe: "STROBE",
+  land: "LAND",
   emer: "EMER EXIT LT",
   bleed: "APU BLEED",
   beacon: "BEACON",
