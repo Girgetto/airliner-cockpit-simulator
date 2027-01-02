@@ -19,11 +19,13 @@ While you work you can open `src/index.html` directly and reload after each chan
 | Path | What it is |
 |---|---|
 | `src/index.html` | The page: markup only, and the list of styles and scripts |
+| `src/icon.svg` | The tab icon, embedded by the build |
 | `src/css/` | Styles, one file per part of the screen |
 | `src/js/` | The game, one file per subject (see below) |
 | `assets/fonts/` | B612 fonts, embedded by the build |
 | `assets/radio.json` | Recorded radio lines: exact text -> base64 MP3 |
-| `build.py` | Packs styles, scripts, fonts and audio into `dist/index.html` |
+| `assets/social-preview.png` | The picture shown when someone shares the link (1200 x 630) |
+| `build.py` | Packs icon, styles, scripts, fonts and audio into `dist/index.html` |
 | `tests/` | Playwright scripts that play the game |
 | `tools/` | Records new radio lines |
 
@@ -62,6 +64,10 @@ A radio line plays only if its exact text is in `assets/radio.json`. After chang
 1. `npm run build && node tools/list-radio-lines.js`
 2. Put the `kokoro-int8-en-v0_19` model from the sherpa-onnx releases in `tools/`, and install `sherpa-onnx==1.12.40 soundfile numpy` and ffmpeg.
 3. `python3 tools/record_radio.py`, then build again.
+
+## License
+
+The code is under the [MIT License](LICENSE). The fonts and recorded voices keep their own licenses, in `licenses/`.
 
 ## Credits and limits
 
