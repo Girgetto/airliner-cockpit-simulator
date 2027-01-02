@@ -238,7 +238,7 @@ const PAGES = {
           l: [
             ["QNH", "c1018", "RWY", "g24R"],
             ["TEMP", "c9°", "BARO", "c210"],
-            ["MAG WIND", "c250°/9", "", ""],
+            ["MAG WIND", "c" + wind().join("°/"), "", ""],
             ["TRANS ALT", "c6000", "LDG CONF", "cFULL"],
             ["VAPP", "c137", "", ""],
             ["", "", "", ""],

@@ -7,7 +7,7 @@ const G = "#2fe36b",
   M = "#ff6bff",
   Y = "#ffe02e",
   RD = "#ff3b30";
-function disp(id, fn) {
+function disp(id, fn, dark) {
   const c = $(id),
     r = c.clientWidth;
   if (!r) return;
@@ -18,7 +18,7 @@ function disp(id, fn) {
   g.setTransform(px / 300, 0, 0, px / 300, 0, 0);
   g.fillStyle = "#020304";
   g.fillRect(0, 0, 300, 300);
-  if (!power()) return;
+  if (!power() || dark) return;
   g.lineWidth = 1.6;
   g.textBaseline = "middle";
   fn(g);
@@ -43,6 +43,9 @@ const clip = (g, x, y, w, h, f) => {
   f();
   g.restore();
 };
+/* green diamond: where the aircraft is really going, next to where the nose points */
+const drift = () => dif(overGround()[0], a.h);
+const diamond = (g, x, y) => ln(g, G, x, y - 5, x + 4, y, x, y + 5, x - 4, y, x, y - 5);
 function PFD(g) {
   const att = t.ir > 15,
     hok = t.ir >= 100,
@@ -53,7 +56,7 @@ function PFD(g) {
   for (const x of [58, 118, 178, 232]) ln(g, "#9aa4aa", x, 3, x, 40);
   const T = thr(),
     air1 = a.y > 0,
-    on = running(1) && running(2);
+    on = thrust();
   if (on && step >= ix.to) {
     if (to()) {
       g.strokeStyle = W;
@@ -168,18 +171,7 @@ function PFD(g) {
     g.restore();
     if (a.fd && on && (air1 || (to() && !arr()))) {
       const il = ils(),
-        w = route()[a.wp],
-        dh =
-          clamp(
-            dif(
-              a.locC
-                ? R32.h - clamp((il.c * 3.2) / Math.max(40, a.v * 0.514), -25, 25)
-                : (a.sHdg ?? (w ? brg(w) : a.h)),
-              a.h,
-            ) * 1.8,
-            -25,
-            25,
-          ) - a.bank,
+        dh = clamp(dif(steerTo(il, Math.max(40, a.v * 0.514)), a.h) * 1.8, -25, 25) - a.bank,
         e = a.sAlt - alt(),
         pp = a.gsC
           ? (a.y < 15 ? -1 : -3 + clamp((il.gh - a.y) * 0.06, -2, 2)) + aoa()
@@ -265,7 +257,7 @@ function PFD(g) {
       ln(g, W, 42, y, 48, y);
       if (v % 20 === 0) tx(g, String(v).padStart(3, "0"), 39, y, W, 12, "right");
     }
-    const vm = s.flaps ? [0, 230, 200, 185, 177][s.flaps] : 350;
+    const vm = vfe();
     for (let y = y2(vm); y > 55; y -= 9) {
       g.fillStyle = RD;
       g.fillRect(49, y - 5, 5, 5);
@@ -388,6 +380,7 @@ function PFD(g) {
     clip(g, 74, 250, 128, 30, () => {
       g.fillStyle = "#4b555c";
       g.fillRect(74, 254, 128, 24);
+      if (wx.cross && a.y > 0) diamond(g, cx + clamp(drift() * 3.6, -60, 60), 259);
       for (let h = -30; h <= 30; h++) {
         const q = Math.round(a.h) + h,
           x = cx + (q - a.h) * 3.6;
@@ -413,15 +406,27 @@ function ND(g) {
     R0 = 188,
     hok = t.ir >= 100;
   tx(g, "GS", 8, 10, W, 11, "left");
-  tx(g, String(Math.round(a.v * (a.y > 0 ? tas() : 1))).padStart(3, "0"), 28, 10, G, 13, "left");
+  tx(
+    g,
+    String(Math.round(wx.cross && a.y > 0 ? overGround()[1] / 0.514 : a.v * (a.y > 0 ? tas() : 1))).padStart(
+      3,
+      "0",
+    ),
+    28,
+    10,
+    G,
+    13,
+    "left",
+  );
   tx(g, "TAS", 60, 10, W, 11, "left");
   tx(g, a.v > 60 ? Math.round(a.v * tas()) : "---", 88, 10, G, 13, "left");
   if (a.v > 60) {
-    const wb = a.x > 240000;
-    tx(g, wb ? "250/9" : "360/8", 8, 26, G, 12, "left");
+    const [from, kt] = wind();
+    tx(g, kt ? from + "/" + kt : "---/--", 8, 26, G, 12, "left");
     g.save();
+    g.globalAlpha = kt ? 1 : 0;
     g.translate(17, 42);
-    g.rotate(((wb ? 70 : 180) - a.h) * rad);
+    g.rotate((from + 180 - a.h) * rad);
     ln(g, G, 0, 8, 0, -8, -3, -4);
     ln(g, G, 0, -8, 3, -4);
     g.restore();
@@ -510,6 +515,8 @@ function ND(g) {
     });
     if (!AR) tx(g, "LEMD36L", P(-500, 1500)[0] + 12, P(-500, 1500)[1], W, 10, "left");
     g.restore();
+    if (wx.cross && a.y > 0)
+      diamond(g, cx + Math.sin(drift() * rad) * (R0 - 6), cy - Math.cos(drift() * rad) * (R0 - 6));
     if (a.sHdg != null) {
       const r = dif(a.sHdg, a.h) * rad;
       ln(g, C, cx, cy, cx + Math.sin(r) * R0, cy - Math.cos(r) * R0);
@@ -621,6 +628,7 @@ function EWD(g) {
     ok = (c, n, v) => L.push(c ? [n + " " + v, G] : [n + " .... " + v, C]);
   if (t.fireT > 0) L.push(["APU FIRE", RD]);
   if (a.y > 0 && a.v < vst()) L.push(["STALL", RD]);
+  for (const q of alerts()) L.push([q[0], q[1] ? RD : A]);
   if (arr()) {
     if (a.y < 650 && !a.landed) {
       ok(a.gp >= 1, "LDG GEAR", "DN");
@@ -731,7 +739,8 @@ function SD(g) {
   if (p === "ELEC") {
     const g1 = running(1) && s.gen1,
       g2 = running(2) && s.gen2,
-      ac = g1 || g2 || s.ext || apuOk();
+      ga = apuOk() && s.apug,
+      ac = acPower();
     bx(30, 34, 62, 42, "BAT 1", s.bat1, [s.bat1 ? "27 V" : "OFF"]);
     bx(208, 34, 62, 42, "BAT 2", s.bat2, [s.bat2 ? "27 V" : "OFF"]);
     tx(g, "DC BAT", 150, 54, s.bat1 || s.bat2 || ac ? G : A, 13);
@@ -745,11 +754,11 @@ function SD(g) {
     tx(g, "AC 2", 240, 152, ac ? G : A, 14);
     if (ac) ln(g, G, 60, 164, 60, 186, 240, 186, 240, 164);
     bx(6, 212, 66, 56, "GEN 1", g1, g1 ? ["115 V", "400 HZ"] : ["OFF"]);
-    bx(80, 212, 66, 56, "APU GEN", apuOk(), apuOk() ? ["115 V", "400 HZ"] : ["OFF"]);
+    bx(80, 212, 66, 56, "APU GEN", ga, ga ? ["115 V", "400 HZ"] : ["OFF"]);
     bx(154, 212, 66, 56, "EXT PWR", s.ext, s.ext ? ["115 V", "400 HZ"] : ["OFF"]);
     bx(228, 212, 66, 56, "GEN 2", g2, g2 ? ["115 V", "400 HZ"] : ["OFF"]);
     if (g1) ln(g, G, 39, 212, 39, 186, 60, 186);
-    if (apuOk() && !g1) ln(g, G, 113, 212, 113, 186);
+    if (ga && !g1) ln(g, G, 113, 212, 113, 186);
     if (s.ext) ln(g, G, 187, 212, 187, 186);
     if (g2) ln(g, G, 261, 212, 261, 186, 240, 186);
   }

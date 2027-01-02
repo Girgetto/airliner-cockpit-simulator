@@ -3,6 +3,7 @@
 /* auto: waiting under the autopilot runs faster, anything you have to do runs at normal speed */
 let wf = 1;
 function warp() {
+  if (t.hold > 0) return 1;
   if (step < ix.taxi) return speed || 1;
   if (speed === 1 || !a.ap || a.y < 160 || a.landed) return 1;
   const x = cur(),
@@ -37,6 +38,10 @@ function advance(d) {
   const n = Math.max(1, Math.round(wf));
   for (let i = 0; i < n; i++) {
     tick(d);
+    if (t.hold > 0) {
+      wf = 1;
+      break;
+    }
     if (n > 3 && i % 6 === 5) {
       const x = cur();
       if (x && x.ok && x.ok()) {
@@ -78,9 +83,9 @@ function loop(now) {
     if ((du += d) > 0.05) {
       du = 0;
       disp("pfd", PFD);
-      disp("nd", ND);
+      disp("nd", ND, emer());
       disp("ewd", EWD);
-      disp("sd", SD);
+      disp("sd", SD, emer());
     }
   }
   if ((ui += d) > 0.2) {

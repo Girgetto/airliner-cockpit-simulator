@@ -21,7 +21,9 @@ const keyH = {},
 const running = (n) => t["e" + n] >= 100,
   apuOk = () => t.apu >= 100,
   air = () => apuOk() && s.bleed;
-const power = () => !!(s.bat1 || s.bat2 || s.ext || apuOk() || running(1) || running(2));
+/* acPower: a generator or the stand feeds the aircraft. power: that, or the batteries while they last */
+const acPower = () => !!(s.ext || (apuOk() && s.apug) || (running(1) && s.gen1) || (running(2) && s.gen2)),
+  power = () => acPower() || !!((s.bat1 || s.bat2) && t.bat > 0);
 const alt = () => a.el + a.y * 3.281;
 /* Barcelona 24R, at its real distance from Madrid 36L. s = metres past the threshold, c = metres right of the centreline */
 const LN = 3352,
@@ -53,10 +55,11 @@ const aoa = () => 2.5 + clamp((lerp([230, 170, 165, 163, 162], a.fl) - a.v) * 0.
   vst = () => lerp([150, 128, 118, 112, 108], a.fl);
 const DWN = 17500,
   DWC = -7600; /* end of the downwind leg: metres before the threshold, and offset over the sea */
+const APP = [210, 185, 165, 150, 137]; /* approach speed for each flap position */
 const arr = () => step >= ix.app,
   spdT = () =>
     a.sSpd ??
-    (arr() ? [210, 185, 165, 150, 137][s.flaps] : alt() < (a.vs < -500 ? 11500 : 10000) ? 250 : 290);
+    (arr() ? APP[flapNow()] : Math.min(vfe() - 5, alt() < (a.vs < -500 ? 11500 : 10000) ? 250 : 290));
 const thr = () =>
   a.lev < -0.05
     ? "REV"
@@ -70,4 +73,4 @@ const thr = () =>
             ? "FLX"
             : "MAN";
 const to = () => thr() === "TOGA" || thr() === "FLX";
-const bkOn = () => brake.on || keyH.b;
+const bkOn = () => brake.on || keyH.brake;

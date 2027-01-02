@@ -12,16 +12,17 @@ function act() {
   freq = f;
   a.frz = false;
   if (x.id === "vacreq" && -ils().al > 1600) atc = atc.replace("R5", "R6");
+  atc = radioLine(atc);
   if (me) say(f, me, true);
   if (atc) say(f, atc);
-  step++;
+  next();
   msg = "";
   draw();
 }
 function press(k) {
   msg = "";
   const on = !s[k];
-  if (!["bat1", "bat2", "ext", "park"].includes(k) && !power()) {
+  if (!["bat1", "bat2", "gen1", "gen2", "ext", "park"].includes(k) && !power()) {
     msg = "Nothing happens: the aircraft has no electrical power.";
     return draw();
   }
@@ -41,11 +42,11 @@ function press(k) {
     const o = k === "m1" ? t.e2 : t.e1;
     msg = !s.mode
       ? "No ignition: turn ENG MODE to IGN/START."
-      : !air()
+      : !air() && !windmill()
         ? "Engine not turning: no air from the APU (APU BLEED)."
         : !fuel.some((f) => s[f])
           ? "No light-up: no fuel pumps on."
-          : a.lev > 0.02
+          : a.lev > 0.02 && a.y <= 0
             ? "Thrust levers to IDLE before starting."
             : !s.beacon
               ? "Turn the BEACON on before engine start."
@@ -105,12 +106,12 @@ function legend(k) {
   }
 }
 function draw() {
-  while (cur() && cur().ok && cur().ok()) step++;
+  while (cur() && cur().ok && cur().ok()) next();
   const x = cur(),
     keys = hint && x ? x.keys.filter((k) => !(k === "park" && x.id === "taxi" && !s.park)) : [],
     P = power();
-  if (step !== lastStep) {
-    lastStep = step;
+  if (x !== lastStep) {
+    lastStep = x;
     if ($("task").scrollTop) $("task").scrollTop = 0;
   }
   document.querySelectorAll(".pb").forEach((b) => {
@@ -132,7 +133,7 @@ function draw() {
     if (b.id) b.classList.toggle("hint", keys.includes(b.id));
   });
   $("firelt").classList.toggle("lit", t.fireT > 0);
-  $("v1").textContent = $("v2").textContent = P && (s.ext || apuOk() || running(1)) ? "28.1V" : "25.7V";
+  $("v1").textContent = $("v2").textContent = P && acPower() ? "28.1V" : "25.7V";
   $("irlcd").textContent = !P
     ? " "
     : irs.every((k) => s[k])
@@ -166,7 +167,7 @@ function draw() {
   n.textContent = a.crash
     ? msg
     : x
-      ? `${step + 1}/${STEPS.length}  ${hint ? x.txt : "What comes next?"}`
+      ? `${a.ga == null ? `${step + 1}/${STEPS.length}` : `Go-around ${a.ga + 1}/${GA.length}`}  ${hint ? x.txt + weatherTip(x.id) : "What comes next?"}`
       : "Flight complete. Welcome to Barcelona. " + a.score;
   if (hint && !a.crash && x && x.id === "fctl") {
     const L = Object.entries({ u: "↑", d: "↓", l: "←", r: "→", pl: "left pedal", pr: "right pedal" })
@@ -179,9 +180,10 @@ function draw() {
   if (hint && !a.crash && x && x.id === "tin") n.append(` · ${Math.round(toGate())} m to go`);
   if (hint && !a.crash && x && x.id === "line")
     n.append(` · ${Math.abs(Math.round(a.x + 500))} m ${a.x > -500 ? "right" : "left"} of the centreline`);
-  if (msg && !a.crash) {
+  const note = [alertText(), msg].filter(Boolean).join(" ");
+  if (note && !a.crash) {
     const w = document.createElement("small");
-    w.textContent = msg;
+    w.textContent = note;
     n.append(w);
   }
   const r = $("act");
@@ -237,6 +239,8 @@ const NAME = {
   ir3: "IR selectors",
   nav: "NAV & LOGO",
   belt: "SEAT BELTS",
+  strobe: "STROBE",
+  land: "LAND",
   emer: "EMER EXIT LT",
   bleed: "APU BLEED",
   beacon: "BEACON",
