@@ -1,0 +1,21 @@
+/* B612 fonts. build.py embeds them in the page */
+@font-face {
+  font-family: "B612";
+  font-weight: 400;
+  src: url("../../assets/fonts/b612-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "B612";
+  font-weight: 700;
+  src: url("../../assets/fonts/b612-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "B612 Mono";
+  font-weight: 400;
+  src: url("../../assets/fonts/b612-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "B612 Mono";
+  font-weight: 700;
+  src: url("../../assets/fonts/b612-mono-latin-700-normal.woff2") format("woff2");
+}

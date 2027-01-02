@@ -1,0 +1,20 @@
+/* Hover explanations */
+#tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 270px;
+  background: #0b0e11f5;
+  color: #eef3f5;
+  border: 1px solid #6b7982;
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 6px 20px #000b;
+}
+#tip b {
+  display: block;
+  color: #ffe58a;
+  margin-bottom: 2px;
+}

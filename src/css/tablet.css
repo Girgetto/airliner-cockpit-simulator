@@ -1,0 +1,136 @@
+/* Cockpit tablet */
+#tab {
+  position: fixed;
+  right: 10px;
+  top: 10px;
+  bottom: 10px;
+  width: 400px;
+  z-index: 30;
+  background: #0b0e10;
+  border: 1px solid #4d5960;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #000c;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 719px) {
+  #tab {
+    left: 6px;
+    right: 6px;
+    width: auto;
+  }
+}
+#tbar,
+#tsub,
+#tt {
+  display: flex;
+  gap: 5px;
+}
+#tt {
+  flex: 1;
+}
+#tbar button,
+#tsub button {
+  background: #262d34;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+#tbar [aria-pressed="true"],
+#tsub [aria-pressed="true"] {
+  background: #dfe7ea;
+  color: #14181c;
+  font-weight: 700;
+}
+#tsub:empty {
+  display: none;
+}
+#doc {
+  flex: 1;
+  overflow-y: auto;
+  background: #f3f1e9;
+  color: #1a2228;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#doc h3 {
+  font-size: 16px;
+  line-height: 1.2;
+}
+#doc h4 {
+  font-size: 12px;
+  margin: 14px 0 4px;
+  border-bottom: 2px solid #1a2228;
+  padding-bottom: 2px;
+}
+#doc .fic {
+  display: inline-block;
+  background: #1a2228;
+  color: #f3f1e9;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 3px;
+  margin: 6px 0;
+}
+#doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#doc td,
+#doc th {
+  padding: 3px 4px;
+  text-align: left;
+  border-bottom: 1px solid #c9c5b6;
+  vertical-align: top;
+}
+#doc th {
+  font-weight: 700;
+}
+#doc .n {
+  text-align: right;
+}
+#doc tr.on td {
+  background: #cfe9d6;
+  font-weight: 700;
+}
+#doc tr.sum td {
+  font-weight: 700;
+  border-top: 2px solid #1a2228;
+}
+#doc svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #e6e8dc;
+  border: 1px solid #9aa197;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+#doc ul {
+  padding-left: 16px;
+}
+#doc li {
+  margin: 3px 0;
+}
+#doc .src {
+  font-size: 10px;
+  color: #566067;
+  margin-top: 12px;
+}
+body.tabon #go {
+  right: 424px;
+}
+@media (max-width: 719px) {
+  body.tabon #go {
+    display: none;
+  }
+}
+#doc table.spaced {
+  margin-top: 8px;
+}

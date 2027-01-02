@@ -1,0 +1,41 @@
+/* Checklist and keyboard window */
+#dlg dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 12px 0;
+}
+#dlg dt {
+  font-weight: 700;
+}
+#dlg dd {
+  margin: 0;
+}
+#dlg {
+  margin: auto;
+  border: 0;
+  border-radius: 8px;
+  background: #1b2126;
+  color: var(--ink);
+  padding: 16px;
+  width: min(92vw, 560px);
+  max-height: 80vh;
+}
+#dlg::backdrop {
+  background: #000a;
+}
+#dlg ol {
+  padding-left: 28px;
+  margin: 10px 0;
+}
+#dlg li {
+  margin: 4px 0;
+}
+#dlg li.done {
+  color: var(--gr);
+}
+#dlg button {
+  background: #303940;
+  border-radius: 5px;
+  padding: 8px 14px;
+}

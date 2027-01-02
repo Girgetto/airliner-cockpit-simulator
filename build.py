@@ -1,17 +1,31 @@
-"""Puts the fonts and the recorded radio lines into one self-contained page: dist/index.html, plus the itch.io ZIP."""
-import base64, pathlib, zipfile
+"""Puts the styles, scripts, fonts and recorded radio lines into one self-contained page: dist/index.html, plus the itch.io ZIP."""
+import base64, pathlib, re, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
-FONTS = [("B612", "b612"), ("B612 Mono", "b612-mono")]
+SRC = ROOT / "src"
 
-css = ""
-for family, name in FONTS:
-    for weight in (400, 700):
-        data = base64.b64encode((ROOT / f"assets/fonts/{name}-latin-{weight}-normal.woff2").read_bytes()).decode()
-        css += f'@font-face{{font-family:"{family}";font-weight:{weight};src:url(data:font/woff2;base64,{data}) format("woff2")}}\n'
 
-page = (ROOT / "src/index.html").read_text(encoding="utf-8")
-page = page.replace("/*FONTS*/", css).replace("/*AUDIO*/", (ROOT / "assets/radio.json").read_text(encoding="utf-8"))
+def style(match):
+    """<link rel="stylesheet" href="..."> -> <style>, with the fonts it uses inside"""
+    path = SRC / match[1]
+    font = lambda m: f"url(data:font/woff2;base64,{base64.b64encode((path.parent / m[1]).read_bytes()).decode()})"
+    css = re.sub(r'url\("([^"]+\.woff2)"\)', font, path.read_text(encoding="utf-8"))
+    return f"<style>\n{css}</style>"
+
+
+def script(match):
+    """<script src="..."> -> <script> with the code inside"""
+    return f"<script>\n{(SRC / match[1]).read_text(encoding='utf-8')}</script>"
+
+
+page = (SRC / "index.html").read_text(encoding="utf-8")
+page = re.sub(r'<link rel="stylesheet" href="([^"]+)" />', style, page)
+page = re.sub(r'<script src="([^"]+)"></script>', script, page)
+radio = (ROOT / "assets/radio.json").read_text(encoding="utf-8")
+page = page.replace("<!--RADIO_LINES-->", f"<script>\nwindow.RADIO_LINES = {radio};\n</script>")
+if re.search(r'<link [^>]*href=|<script [^>]*src=|<!--RADIO_LINES-->|url\("[^"]+\.woff2', page) or "window.RADIO_LINES = " not in page:
+    raise SystemExit("build.py could not embed everything: check the <link> and <script> lines of src/index.html")
+
 dist = ROOT / "dist"
 dist.mkdir(exist_ok=True)
 (dist / "index.html").write_text(page, encoding="utf-8")

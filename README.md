@@ -2,7 +2,7 @@
 
 A browser simulator of airliner procedures. You start in a dark cockpit at Madrid-Barajas and do what the crew does: power up, program the flight computer, push back, taxi, take off, cross to Barcelona, land on the ILS and park at the gate.
 
-It is one HTML file with no runtime dependencies: canvas 2D, WebAudio and plain JavaScript.
+It has no runtime dependencies: canvas 2D, WebAudio and plain JavaScript. The build packs everything into one HTML file.
 
 ## Run it
 
@@ -12,18 +12,36 @@ npm run build          # needs Python 3
 
 Open `dist/index.html`. The same command writes `dist/flight-sim-itch.zip`, ready to upload to itch.io as an HTML game (viewport 1100 x 760).
 
+While you work you can open `src/index.html` directly and reload after each change, with no build. Only the recorded radio voices are missing there.
+
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `src/index.html` | The whole game. Edit this one. |
+| `src/index.html` | The page: markup only, and the list of styles and scripts |
+| `src/css/` | Styles, one file per part of the screen |
+| `src/js/` | The game, one file per subject (see below) |
 | `assets/fonts/` | B612 fonts, embedded by the build |
 | `assets/radio.json` | Recorded radio lines: exact text -> base64 MP3 |
-| `build.py` | Embeds fonts and audio |
+| `build.py` | Packs styles, scripts, fonts and audio into `dist/index.html` |
 | `tests/` | Playwright scripts that play the game |
 | `tools/` | Records new radio lines |
 
-Inside `src/index.html`, `STEPS` is the list of everything the player does, in order; `tick()` is the flight model; `taxi()` is ground handling; `render()` draws the outside view.
+### The code
+
+| Files in `src/js/` | What they do |
+|---|---|
+| `helpers.js`, `state.js` | Shared helpers, and the state of the game: `s` switches, `t` systems, `a` aircraft, `fm` MCDU entries |
+| `steps.js`, `route.js`, `phases.js` | `STEPS`, the list of everything the player does, in order; the waypoints; starting from any phase |
+| `panels.js`, `cockpit.js`, `controls.js`, `keyboard.js` | The cockpit buttons: building them, pressing them, levers and knobs, keyboard shortcuts |
+| `flight.js`, `taxi.js` | `tick()`, the flight model, and `taxi()`, ground handling |
+| `displays.js` | The four cockpit screens |
+| `camera.js`, `scenery.js`, `outside-view.js` | The view through the window, drawn by `render()` |
+| `mcdu.js`, `tablet.js`, `tooltips.js` | Flight computer, tablet and hover explanations |
+| `radio.js`, `sound.js` | Recorded voices and synthesised sound |
+| `main.js` | The loop that runs it all |
+
+They are plain scripts, not modules, so `src/index.html` opens without a server. They share one global scope and load in the order listed in `src/index.html`: add new files there. Format with `npx prettier --write src`.
 
 ## Tests
 
