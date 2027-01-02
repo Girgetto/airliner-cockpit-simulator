@@ -146,6 +146,7 @@ function drawSign(o) {
     W0 = o.c.width,
     H0 = o.c.height;
   g.save();
+  g.globalAlpha = lightLeft(P[0][2]);
   g.transform(
     (B0[0] - A0[0]) / W0,
     (B0[1] - A0[1]) / W0,
@@ -332,6 +333,7 @@ function pic(c, ...P3) {
     W0 = c.width,
     H0 = c.height;
   g.save();
+  g.globalAlpha = lightLeft(P[0][2]);
   g.transform(
     (B0[0] - A0[0]) / W0,
     (B0[1] - A0[1]) / W0,
@@ -360,7 +362,7 @@ const bl = (...b) => ({ q: qL(...b), y: b[4], d: () => boxL(...b) }),
       d: () => {
         boxL(1700, -820, 1100, 70, 0, 26, "#dfe4e6", "#a9b6bd");
         if (ils().c > -750) {
-          const W = (s1, y1, s2, y2, c) => {
+          const W = (s1, y1, s2, y2, c, glow) => {
             const p = L32(s1, -749.9),
               q = L32(s2, -749.9);
             poly(
@@ -371,9 +373,10 @@ const bl = (...b) => ({ q: qL(...b), y: b[4], d: () => boxL(...b) }),
                 [p[0], y2, p[1]],
               ],
               c,
+              glow,
             );
           };
-          W(1703, 11.5, 2797, 18, "#5f7f90");
+          W(1703, 11.5, 2797, 18, wx.night ? "#e8c98c" : "#5f7f90", wx.night);
           W(1703, 0, 2797, 3, "#8d9aa2");
           const s1 = -ils().al;
           if (a.y < 60)
@@ -410,7 +413,22 @@ const OM = BX.map((b) => ({
     [b[0], b[1] + b[3]],
   ],
   y: b[4],
-  d: () => box(...b),
+  d: () => {
+    box(...b);
+    /* lit windows of the Madrid terminal, on the side of the stands */
+    if (wx.night && b[0] === -150 && cam.x > -110)
+      for (const y of [5, 11])
+        poly(
+          [
+            [-109.9, y, b[1] + 3],
+            [-109.9, y + 2.6, b[1] + 3],
+            [-109.9, y + 2.6, b[1] + b[3] - 3],
+            [-109.9, y, b[1] + b[3] - 3],
+          ],
+          "#e8c98c",
+          true,
+        );
+  },
 }));
 for (const o of SIGNS) (o.x > 2e5 ? OB : OM).push({ q: qS(o), y: 0, far: 1500, d: () => drawSign(o) });
 for (const o of [...OB, ...OM]) {
@@ -476,7 +494,7 @@ function clouds() {
     const x = (F * p[0]) / p[2],
       y = (-F * p[1]) / p[2],
       r = (F * (900 + n * 130)) / p[2];
-    g.fillStyle = `rgba(255,255,255,${clamp(1.05 - p[2] / 60000, 0.12, 0.8) * clamp((a.y - 500) / 1500, 0, 1)})`;
+    g.fillStyle = `rgba(${wx.night ? "58,68,86" : "255,255,255"},${clamp(1.05 - p[2] / 60000, 0.12, 0.8) * clamp((a.y - 500) / 1500, 0, 1)})`;
     for (const [u, v, w] of [
       [0, 0, 1],
       [-0.75, 0.12, 0.6],
@@ -604,6 +622,7 @@ function runway32() {
       paint("24", x2, z2, RH, 2.4, 5, w);
     }
   }
+  haze();
   if (a.y < 1500) {
     const lt = (s1, c, col, r) => {
       const p = L32(s1, c);
@@ -642,5 +661,8 @@ function runway32() {
       k -= l;
     }
   }
-  if (il.al < 20000) scene(OB);
+  if (il.al < 20000) {
+    windsocks();
+    scene(OB);
+  }
 }

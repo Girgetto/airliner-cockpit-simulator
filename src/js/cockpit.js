@@ -12,6 +12,7 @@ function act() {
   freq = f;
   a.frz = false;
   if (x.id === "vacreq" && -ils().al > 1600) atc = atc.replace("R5", "R6");
+  atc = radioLine(atc);
   if (me) say(f, me, true);
   if (atc) say(f, atc);
   next();
@@ -166,7 +167,7 @@ function draw() {
   n.textContent = a.crash
     ? msg
     : x
-      ? `${a.ga == null ? `${step + 1}/${STEPS.length}` : `Go-around ${a.ga + 1}/${GA.length}`}  ${hint ? x.txt : "What comes next?"}`
+      ? `${a.ga == null ? `${step + 1}/${STEPS.length}` : `Go-around ${a.ga + 1}/${GA.length}`}  ${hint ? x.txt + weatherTip(x.id) : "What comes next?"}`
       : "Flight complete. Welcome to Barcelona. " + a.score;
   if (hint && !a.crash && x && x.id === "fctl") {
     const L = Object.entries({ u: "↑", d: "↓", l: "←", r: "→", pl: "left pedal", pr: "right pedal" })

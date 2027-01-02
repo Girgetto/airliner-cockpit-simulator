@@ -17,6 +17,7 @@ const { chromium } = require("playwright");
   }
   await p.selectOption("#phase", "3");
   await p.selectOption("#fast", process.argv[2] || "0");
+  await p.selectOption("#wx", process.argv[3] || "day");
   const r = await p.evaluate(() => {
     window.kk = 0;
     window.at = {};
@@ -28,6 +29,8 @@ const { chromium } = require("playwright");
       mw = 0;
     const D = 0.02;
     const step1 = () => {
+      /* in a crosswind the takeoff run needs the pedals */
+      if (wx.cross) a.pd = a.y || a.landed ? 0 : clamp(dif(-(a.x + 500) * 0.3, a.h) * 0.4, -1, 1);
       advance(D);
       const m = Math.hypot(a.x - lx, a.z - lz);
       jump = Math.max(jump, m);

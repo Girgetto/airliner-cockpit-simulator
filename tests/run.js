@@ -17,6 +17,8 @@ const ALL = [
   ["tablet"],
   ["failures"],
   ["flight", "32"],
+  ["flight: crosswind", "32", "wind"],
+  ["weather"],
   ["occlusion"],
   ["crashes"],
   ["itch-iframe"],

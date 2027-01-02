@@ -13,7 +13,9 @@ const { chromium } = require("playwright");
       if (x.radio) {
         if (x.radio[2]) o.push([x.radio[2], 1]);
         if (x.radio[3]) {
-          o.push([x.radio[3], 0]);
+          /* once for each weather that changes its words */
+          for (const q of new Set(Object.values(CONDITIONS).map((c) => radioLine(x.radio[3], c.air))))
+            o.push([q, 0]);
           if (x.id === "vacreq") o.push([x.radio[3].replace("R5", "R6"), 0]);
         }
       }

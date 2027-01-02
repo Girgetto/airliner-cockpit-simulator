@@ -54,6 +54,9 @@ select:focus-visible,
   border-bottom: 1px solid #000;
   flex: none;
 }
+#wx {
+  max-width: 92px;
+}
 #phase {
   max-width: 168px;
 }
